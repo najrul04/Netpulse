@@ -9,6 +9,15 @@ A tiny live system monitor for Windows 11. By default it sits on your taskbar, j
 
 Hover over it to see every detail. It updates once per second and is light enough to leave running all day.
 
+## Download and install
+
+1. Open the [Releases page](https://github.com/najrul04/Netpulse/releases/latest).
+2. Download **NetSpeedMeter-Setup-x.y.z.exe**.
+3. Run it. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**. This appears because the installer is not digitally signed.
+4. Done. The bar appears on your taskbar and starts with Windows. You do not need to install .NET.
+
+To remove it: Windows Settings → Apps → NetSpeedMeter → Uninstall.
+
 ## What it shows
 
 - **Internet:** live download and upload speed. This is the traffic going through your network adapter right now, like the Task Manager network graph. It is not a speed test.
@@ -106,6 +115,27 @@ What the installer does:
 - **"Start NetSpeedMeter when Windows starts"** is ticked by default.
 - Closes a running copy before upgrading, then starts the new one at the end.
 - Uninstall (Settings → Apps) removes the app, its shortcuts and its startup entry. Your settings in `%AppData%` stay, in case you reinstall.
+
+## Releasing on GitHub
+
+GitHub builds the installers for you (`.github/workflows/build.yml`):
+
+- **Every push to `staging`** builds a staging installer. Download it from the run's page under the **Actions** tab, in "Artifacts". It is kept for 14 days. Use it to test before releasing.
+- **A version tag on `production`** builds the production installer and publishes it on the Releases page.
+
+To release a new version:
+
+1. Merge the tested `staging` into `production`.
+2. On `production`, raise `<Version>` in `src\NetSpeedMeter\NetSpeedMeter.csproj` (for example to `1.0.1`), then commit.
+3. Push the branch, then tag and push the tag. The tag must be `v` plus the exact version:
+
+```
+git push
+git tag v1.0.1
+git push origin v1.0.1
+```
+
+The build refuses a tag that is not on `production` or does not match the version.
 
 ## Publish a single exe without an installer
 
