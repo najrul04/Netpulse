@@ -14,7 +14,7 @@ Project content means: code, file names and paths, config, data, logs, error out
 - Put project content in a web search query, a web fetch URL, or a request body.
 - Upload to a paste site, gist, file host, image host, or shared link service.
 - Run `curl`, `Invoke-WebRequest`, `scp`, `rsync`, or similar to send project content to a remote host.
-- Add a git remote, `git push`, or use `gh` to create repos, PRs, issues, gists, or comments.
+- Add a git remote, push anywhere other than `origin`, or use `gh` to create repos, PRs, issues, gists, or comments.
 - Start cloud or remote agents, remote worktrees, scheduled cloud routines, or remote triggers.
 - Send push notifications or messages to other sessions that carry project content.
 - Queue feedback reports that contain project content.
@@ -38,7 +38,8 @@ Web search and web fetch are blocked outright in `.claude/settings.json`, along 
 - The source code lives in the owner's repo `github.com/najrul04/Netpulse` (remote `origin`). No other remote, host or service.
 - The repo is **private** (owner decision, 2026-11-17). Do not suggest making it public again unless asked. Even so, never commit secrets, personal data, logs or settings files.
 - GitHub Actions (`.github/workflows/build.yml`) builds installers on GitHub: staging pushes give a test artifact, `v*` tags on `production` publish a Release that only repo members can see. The owner downloads the installer from there and shares the file directly. Changing the workflow follows the same staging-first rule.
-- **The owner pushes, not Claude.** Claude may commit and manage branches locally, then gives the exact `git push` commands for the owner to run with `!`. The push and remote blocks in `.claude/settings.json` stay in place.
+- **Claude may `git push` to `origin`** (this repo only) to carry out what the owner asked, including release tags. Adding or changing remotes stays blocked in `.claude/settings.json`, as do `gh`, web access and connectors.
+- What the owner means by "nothing leaves this terminal": no Artifacts, hosted pages, cloud docs, connectors or Claude cloud features. Their own GitHub repo is allowed (owner clarification, 2026-11-17).
 - Never commit build output or installers (`bin/`, `obj/`, `publish/`, `artifacts/`); `.gitignore` covers them.
 
 ## Branches and release channels
