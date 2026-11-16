@@ -1,0 +1,14 @@
+## .NET build output
+bin/
+obj/
+publish/
+artifacts/
+
+## Visual Studio and Rider
+.vs/
+.idea/
+*.user
+*.suo
+
+## Local throwaway tools
+.probe/
