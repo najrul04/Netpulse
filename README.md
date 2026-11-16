@@ -11,10 +11,9 @@ Hover over it to see every detail. It updates once per second and is light enoug
 
 ## Download and install
 
-1. Open the [Releases page](https://github.com/najrul04/Netpulse/releases/latest).
-2. Download **NetSpeedMeter-Setup-x.y.z.exe**.
-3. Run it. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**. This appears because the installer is not digitally signed.
-4. Done. The bar appears on your taskbar and starts with Windows. You do not need to install .NET.
+1. Get **NetSpeedMeter-Setup-x.y.z.exe**. The repo owner downloads it from the [Releases page](https://github.com/najrul04/Netpulse/releases/latest) (the repo is private, so only its members can open that page) and shares the file.
+2. Run it. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**. This appears because the installer is not digitally signed.
+3. Done. The bar appears on your taskbar and starts with Windows. You do not need to install .NET.
 
 To remove it: Windows Settings → Apps → NetSpeedMeter → Uninstall.
 
@@ -121,7 +120,7 @@ What the installer does:
 GitHub builds the installers for you (`.github/workflows/build.yml`):
 
 - **Every push to `staging`** builds a staging installer. Download it from the run's page under the **Actions** tab, in "Artifacts". It is kept for 14 days. Use it to test before releasing.
-- **A version tag on `production`** builds the production installer and publishes it on the Releases page.
+- **A version tag on `production`** builds the production installer and publishes it on the Releases page (visible to repo members only).
 
 To release a new version:
 

@@ -36,8 +36,8 @@ Web search and web fetch are blocked outright in `.claude/settings.json`, along 
 ### The one approved remote: GitHub (owner decision, 2026-11-17)
 
 - The source code lives in the owner's repo `github.com/najrul04/Netpulse` (remote `origin`). No other remote, host or service.
-- The owner chose to make this repo **public** (2026-11-17) so friends can download installers from its Releases page. Anything committed is therefore public: never commit secrets, personal data, logs or settings files.
-- GitHub Actions (`.github/workflows/build.yml`) builds installers on GitHub: staging pushes give a test artifact, `v*` tags on `production` publish a public Release. Changing the workflow follows the same staging-first rule.
+- The repo is **private** (owner decision, 2026-11-17). Do not suggest making it public again unless asked. Even so, never commit secrets, personal data, logs or settings files.
+- GitHub Actions (`.github/workflows/build.yml`) builds installers on GitHub: staging pushes give a test artifact, `v*` tags on `production` publish a Release that only repo members can see. The owner downloads the installer from there and shares the file directly. Changing the workflow follows the same staging-first rule.
 - **The owner pushes, not Claude.** Claude may commit and manage branches locally, then gives the exact `git push` commands for the owner to run with `!`. The push and remote blocks in `.claude/settings.json` stay in place.
 - Never commit build output or installers (`bin/`, `obj/`, `publish/`, `artifacts/`); `.gitignore` covers them.
 

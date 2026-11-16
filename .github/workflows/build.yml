@@ -1,7 +1,7 @@
 name: Build installers
 
 # staging branch  -> staging installer, kept as a downloadable workflow artifact for testing.
-# tag v1.2.3      -> production installer, published as a public GitHub Release for friends to download.
+# tag v1.2.3      -> production installer, published as a GitHub Release (private repo: members only).
 #                    The tag must point at a commit on the production branch, and must match <Version> in the .csproj.
 
 on:
