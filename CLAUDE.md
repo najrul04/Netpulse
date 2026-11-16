@@ -41,9 +41,9 @@ Web search and web fetch are blocked outright in `.claude/settings.json`, along 
 
 ## Branches and release channels
 
-- `main` is **production**. Production installers are built only from `main`: `build\build.ps1 -Channel Production`.
+- `production` is the main (default) branch. Production installers are built only from `production`: `build\build.ps1 -Channel Production`. There is no `main` branch.
 - `staging` is where changes are made and tested first, with `build\build.ps1 -Channel Staging`.
-- Do new work on `staging`. Merge `staging` into `main` only when the owner says the staging build is good.
+- Do new work on `staging`. Merge `staging` into `production` only when the owner says the staging build is good.
 - Raise `<Version>` in `src\NetSpeedMeter\NetSpeedMeter.csproj` for every production release, so installers upgrade older copies.
 
 ### When a task seems to need something outside
