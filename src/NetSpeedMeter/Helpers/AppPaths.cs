@@ -12,10 +12,12 @@ public static class AppPaths
 #if STAGING
     public const string ApplicationName = "NetSpeedMeter Staging";
     public const string ChannelIdentifier = "NetSpeedMeter.Staging";
+    public const bool IsStagingChannel = true;
     public const string TooltipChannelPrefix = "[Staging]\n";
 #else
     public const string ApplicationName = "NetSpeedMeter";
     public const string ChannelIdentifier = "NetSpeedMeter";
+    public const bool IsStagingChannel = false;
     public const string TooltipChannelPrefix = "";
 #endif
 

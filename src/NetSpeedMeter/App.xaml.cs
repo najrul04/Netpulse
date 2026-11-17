@@ -24,19 +24,30 @@ public partial class App : Application
         RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
 
         var wasRestarted = e.Args.Contains(RestartedArgument, StringComparer.OrdinalIgnoreCase);
+        var startMinimized = e.Args.Contains(StartupService.MinimizedArgument, StringComparer.OrdinalIgnoreCase);
 
         _singleInstance = new SingleInstanceService();
         if (!_singleInstance.TryAcquire(waitForPreviousInstance: wasRestarted))
         {
             _singleInstance = null;
-            SingleInstanceService.SignalRunningInstance();
+            // An automatic start (--minimized) finding a running copy stays quiet; a user launch opens its window.
+            if (!startMinimized)
+            {
+                SingleInstanceService.SignalRunningInstance();
+            }
             Shutdown();
             return;
         }
 
         _controller = new AppController(Dispatcher);
-        _singleInstance.ShowOverlayRequested += (_, _) => Dispatcher.BeginInvoke(() => _controller?.BringOverlayIntoView());
+        _singleInstance.ShowRequested += (_, _) => Dispatcher.BeginInvoke(() => _controller?.RespondToSecondLaunch());
         _controller.Start();
+
+        // Automatic starts (Windows sign-in, Restart as administrator) stay quiet: just the bar and the tray icon.
+        if (!startMinimized)
+        {
+            _controller.ShowMainWindow();
+        }
     }
 
     protected override void OnExit(ExitEventArgs e)

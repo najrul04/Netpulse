@@ -16,8 +16,8 @@ namespace NetSpeedMeter.Services;
 public sealed class StartupService
 {
     /// <summary>
-    /// Marks an automatic start. Every launch already shows only the overlay without taking focus,
-    /// so the flag needs no special handling beyond being accepted.
+    /// Marks an automatic start (Windows sign-in, Restart as administrator): only the bar and the tray
+    /// icon appear. A launch without it (Start menu, desktop shortcut) also opens the main window.
     /// </summary>
     public const string MinimizedArgument = "--minimized";
 

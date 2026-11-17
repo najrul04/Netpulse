@@ -13,7 +13,7 @@ Hover over it to see every detail. It updates once per second and is light enoug
 
 1. Get **NetSpeedMeter-Setup-x.y.z.exe**. The repo owner downloads it from the [Releases page](https://github.com/najrul04/Netpulse/releases/latest) (the repo is private, so only its members can open that page) and shares the file.
 2. Run it. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**. This appears because the installer is not digitally signed.
-3. Done. The bar appears on your taskbar and starts with Windows. You do not need to install .NET.
+3. Done. The NetSpeedMeter window opens, the bar appears on your taskbar, and it starts with Windows. You do not need to install .NET.
 
 To remove it: Windows Settings → Apps → NetSpeedMeter → Uninstall.
 
@@ -38,13 +38,15 @@ Each group (Network, CPU, RAM, GPU) can be hidden. The bar shrinks to fit.
 
 ## Using it
 
+- **Open NetSpeedMeter** from the Start menu or the desktop shortcut to get its window: live readings, the everyday options, and buttons for all settings, Restart as administrator and Exit. If it is already running, the window comes to the front.
+- When Windows starts, only the bar and the tray icon appear. Open the window from the Start menu, the tray icon or the bar.
 - **Sit on the taskbar** (on by default): the bar lives on the taskbar. Drag it sideways to move it. It hides while a fullscreen video or game is in front, like the taskbar does.
 - Turn "Sit on the taskbar" off to get a floating dark panel you can drag anywhere.
 - **Right-click** the bar or the tray icon for the menu.
-- **Double-click** the bar to open Settings.
-- **Left-click** the tray icon to show or hide the bar.
+- **Double-click** the bar to open the window.
+- **Left-click** the tray icon to open the window. **Show bar** / **Hide bar** in the menu shows or hides the bar.
 - **Click-through** lets clicks pass through the bar. Turn it off again from the tray icon menu.
-- Closing Settings does not quit the app. Use **Exit** in the menu.
+- Closing the window or Settings does not quit the app. Use **Exit** in the window or the menu.
 
 ## Build and run
 

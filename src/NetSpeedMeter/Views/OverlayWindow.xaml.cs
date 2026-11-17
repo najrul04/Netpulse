@@ -30,7 +30,8 @@ public partial class OverlayWindow : Window
 
     public event EventHandler? PositionChanged;
 
-    public event EventHandler? SettingsRequested;
+    /// <summary>Raised on a double-click on the bar.</summary>
+    public event EventHandler? MainWindowRequested;
 
     public event EventHandler? MenuRequested;
 
@@ -41,6 +42,9 @@ public partial class OverlayWindow : Window
     public double TaskbarOffset { get; private set; }
 
     public IntPtr WindowHandle => new WindowInteropHelper(this).Handle;
+
+    /// <summary>What the user chose: true while the bar is shown, including while it steps aside for a fullscreen app.</summary>
+    public bool IsShownByUser => IsVisible || _isHiddenForFullscreenApp;
 
     public void RestorePosition(double? left, double? top)
     {
@@ -239,7 +243,7 @@ public partial class OverlayWindow : Window
     {
         if (eventArgs.ClickCount == DoubleClickCount)
         {
-            SettingsRequested?.Invoke(this, EventArgs.Empty);
+            MainWindowRequested?.Invoke(this, EventArgs.Empty);
             return;
         }
 

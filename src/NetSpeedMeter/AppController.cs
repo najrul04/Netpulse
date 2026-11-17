@@ -25,11 +25,16 @@ public sealed class AppController : IDisposable
     private readonly SystemSamplerService _samplerService;
 
     private AppSettings _settings = new();
+    private SystemSnapshot _lastSnapshot = SystemSnapshot.Unavailable;
     private OverlayWindow? _overlayWindow;
     private SettingsWindow? _settingsWindow;
     private SettingsViewModel? _settingsViewModel;
+    private MainWindow? _mainWindow;
+    private MainViewModel? _mainViewModel;
+    private Rect? _mainWindowBounds;
     private TrayIconService? _trayIconService;
     private Drawing.Icon? _trayIcon;
+    private bool _isExiting;
     private bool _isDisposed;
 
     public AppController(Dispatcher dispatcher)
@@ -55,20 +60,22 @@ public sealed class AppController : IDisposable
         _overlayWindow.IsPositionLocked = _settings.IsPositionLocked;
         _overlayWindow.SetClickThrough(_settings.IsClickThrough);
         _overlayWindow.PositionChanged += OnOverlayPositionChanged;
-        _overlayWindow.SettingsRequested += (_, _) => ShowSettings();
+        _overlayWindow.MainWindowRequested += (_, _) => ShowMainWindow();
         _overlayWindow.MenuRequested += (_, _) => _trayIconService?.ShowMenuAtCursor();
+        _overlayWindow.IsVisibleChanged += (_, _) => OnOverlayVisibilityChanged();
         _overlayWindow.Closing += OnOverlayClosing;
         _overlayWindow.Show();
 
         _trayIcon = LoadTrayIcon();
         _trayIconService = new TrayIconService(GetTrayMenuState, ElevationHelper.IsElevated, _trayIcon);
+        _trayIconService.OpenRequested += (_, _) => ShowMainWindow();
         _trayIconService.ToggleOverlayRequested += (_, _) => ToggleOverlay();
         _trayIconService.LockPositionToggled += (_, _) => ChangeSetting(s => s.IsPositionLocked = !s.IsPositionLocked);
         _trayIconService.ClickThroughToggled += (_, _) => ChangeSetting(s => s.IsClickThrough = !s.IsClickThrough);
         _trayIconService.StartWithWindowsToggled += (_, _) => SetStartWithWindows(!_startupService.IsEnabled());
         _trayIconService.RestartAsAdministratorRequested += (_, _) => RestartAsAdministrator();
         _trayIconService.SettingsRequested += (_, _) => ShowSettings();
-        _trayIconService.ExitRequested += (_, _) => Application.Current.Shutdown();
+        _trayIconService.ExitRequested += (_, _) => ExitApplication();
 
         _samplerService.SnapshotProduced += OnSnapshotProduced;
         _samplerService.Start(_settings.RefreshIntervalMilliseconds);
@@ -77,7 +84,29 @@ public sealed class AppController : IDisposable
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
     }
 
-    public void BringOverlayIntoView() => _overlayWindow?.ShowAndBringToFront();
+    /// <summary>Opens the main window, or restores and activates it when it is already open.</summary>
+    public void ShowMainWindow()
+    {
+        if (_isDisposed || _isExiting)
+        {
+            return;
+        }
+
+        _mainWindow ??= CreateMainWindow();
+        _mainWindow.ShowAndActivate();
+    }
+
+    /// <summary>The user started the app again while it runs: show both the bar and the main window.</summary>
+    public void RespondToSecondLaunch()
+    {
+        if (_isDisposed || _isExiting)
+        {
+            return;
+        }
+
+        _overlayWindow?.ShowAndBringToFront();
+        ShowMainWindow();
+    }
 
     public void Dispose()
     {
@@ -87,6 +116,7 @@ public sealed class AppController : IDisposable
         }
 
         _isDisposed = true;
+        _isExiting = true;
         SystemEvents.PowerModeChanged -= OnPowerModeChanged;
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
 
@@ -99,6 +129,7 @@ public sealed class AppController : IDisposable
 
         _trayIconService?.Dispose();
         _trayIcon?.Dispose();
+        _mainWindow?.CloseForShutdown();
         _settingsWindow?.Close();
         _overlayWindow?.Close();
     }
@@ -112,7 +143,7 @@ public sealed class AppController : IDisposable
     }
 
     private TrayMenuState GetTrayMenuState() => new(
-        IsOverlayVisible: _overlayWindow?.IsVisible == true,
+        IsOverlayVisible: _overlayWindow?.IsShownByUser == true,
         IsPositionLocked: _settings.IsPositionLocked,
         IsClickThrough: _settings.IsClickThrough,
         IsStartWithWindowsEnabled: _startupService.IsEnabled());
@@ -124,7 +155,9 @@ public sealed class AppController : IDisposable
             return;
         }
 
+        _lastSnapshot = snapshot;
         _overlayViewModel.ApplySnapshot(snapshot);
+        _mainViewModel?.ApplySnapshot(snapshot);
         _overlayWindow?.KeepAboveTaskbar();
         _trayIconService?.UpdateTooltip(UnitFormatter.FormatTooltip(snapshot, _settings.NetworkUnit));
     }
@@ -133,7 +166,28 @@ public sealed class AppController : IDisposable
     {
         change(_settings);
         ApplySettings();
-        _settingsViewModel?.RefreshAll();
+        RefreshOptionViews();
+    }
+
+    /// <summary>A window edited a setting: apply it, then show the new value in the other open window.</summary>
+    private void OnSettingsEdited(SettingsViewModel? source)
+    {
+        ApplySettings();
+        RefreshOptionViews(except: source);
+    }
+
+    /// <summary>Re-reads the settings into every open window, except the one that made the change.</summary>
+    private void RefreshOptionViews(SettingsViewModel? except = null)
+    {
+        if (_settingsViewModel is not null && !ReferenceEquals(_settingsViewModel, except))
+        {
+            _settingsViewModel.RefreshSettingValues();
+        }
+
+        if (_mainViewModel is not null && !ReferenceEquals(_mainViewModel.Options, except))
+        {
+            _mainViewModel.Options.RefreshSettingValues();
+        }
     }
 
     /// <summary>Pushes the live settings to every consumer and schedules a debounced save.</summary>
@@ -147,6 +201,7 @@ public sealed class AppController : IDisposable
             _overlayWindow.SetDocking(_settings.DockOnTaskbar, _settings.TaskbarOffset);
         }
 
+        _mainViewModel?.RefreshReadings();
         _samplerService.ChangeInterval(_settings.RefreshIntervalMilliseconds);
         _networkSpeedService.SelectAdapter(_settings.NetworkAdapterName);
         _hardwareMonitorService.SelectGpu(_settings.GpuName);
@@ -163,6 +218,7 @@ public sealed class AppController : IDisposable
         };
         _settings.CopyFrom(defaults);
         ApplySettings();
+        RefreshOptionViews();
     }
 
     private void OnOverlayPositionChanged(object? sender, EventArgs eventArgs)
@@ -188,52 +244,109 @@ public sealed class AppController : IDisposable
     /// <summary>A close request from outside (such as taskkill) becomes a full, clean exit instead of a windowless app.</summary>
     private void OnOverlayClosing(object? sender, System.ComponentModel.CancelEventArgs eventArgs)
     {
-        if (_isDisposed)
+        if (_isDisposed || _isExiting)
         {
             return;
         }
 
         eventArgs.Cancel = true;
-        _dispatcher.BeginInvoke(() => Application.Current.Shutdown());
+        _dispatcher.BeginInvoke(ExitApplication);
+    }
+
+    /// <summary>
+    /// The installer finds the running copy by window title and posts WM_CLOSE to it, which can hit the
+    /// main window instead of the bar; like taskkill, that must quit the app, not just close the window.
+    /// </summary>
+    private void OnMainWindowCloseRequestedFromOutside(object? sender, EventArgs eventArgs)
+    {
+        if (_isDisposed || _isExiting)
+        {
+            return;
+        }
+
+        _dispatcher.BeginInvoke(ExitApplication);
+    }
+
+    private void ExitApplication()
+    {
+        if (_isExiting)
+        {
+            return;
+        }
+
+        _isExiting = true;
+        Application.Current.Shutdown();
     }
 
     private void ToggleOverlay()
+    {
+        if (_overlayWindow is not null)
+        {
+            SetOverlayVisible(!_overlayWindow.IsShownByUser);
+        }
+    }
+
+    private void SetOverlayVisible(bool isVisible)
     {
         if (_overlayWindow is null)
         {
             return;
         }
 
-        if (_overlayWindow.IsVisible)
-        {
-            _overlayWindow.HideByUser();
-        }
-        else
+        if (isVisible)
         {
             _overlayWindow.ShowAndBringToFront();
         }
+        else
+        {
+            _overlayWindow.HideByUser();
+        }
+
+        // Hiding a bar that is already hidden for a fullscreen app raises no IsVisibleChanged, so update the main window here.
+        OnOverlayVisibilityChanged();
+    }
+
+    private void OnOverlayVisibilityChanged() =>
+        _mainViewModel?.UpdateBarVisibility(_overlayWindow?.IsShownByUser == true);
+
+    private MainWindow CreateMainWindow()
+    {
+        _mainViewModel = new MainViewModel(
+            _settings,
+            CreateSettingsViewModel(),
+            _lastSnapshot,
+            isBarVisible: _overlayWindow?.IsShownByUser == true,
+            setBarVisible: SetOverlayVisible,
+            openSettings: ShowSettings,
+            exitApplication: ExitApplication);
+
+        var window = new MainWindow { DataContext = _mainViewModel };
+        window.PlaceOnScreen(_mainWindowBounds);
+        window.CloseRequestedFromOutside += OnMainWindowCloseRequestedFromOutside;
+        window.Closed += (_, _) =>
+        {
+            // Dropping the view model stops the per-sample UI updates while only the bar is showing.
+            _mainWindowBounds = window.LastBounds;
+            _mainWindow = null;
+            _mainViewModel = null;
+        };
+        return window;
     }
 
     private void ShowSettings()
     {
         if (_settingsWindow is not null)
         {
+            if (_settingsWindow.WindowState == WindowState.Minimized)
+            {
+                _settingsWindow.WindowState = WindowState.Normal;
+            }
+
             _settingsWindow.Activate();
             return;
         }
 
-        _settingsViewModel = new SettingsViewModel(
-            _settings,
-            NetworkSpeedService.GetSelectableAdapterNames(),
-            _hardwareMonitorService.GpuNames,
-            ElevationHelper.IsElevated,
-            HardwareMonitorService.IsPawnIoDriverInstalled(),
-            onSettingsChanged: ApplySettings,
-            readStartWithWindows: _startupService.IsEnabled,
-            writeStartWithWindows: SetStartWithWindows,
-            restartAsAdministrator: RestartAsAdministrator,
-            resetToDefaults: ResetSettingsToDefaults);
-
+        _settingsViewModel = CreateSettingsViewModel();
         _settingsWindow = new SettingsWindow { DataContext = _settingsViewModel };
         if (_overlayWindow is not null)
         {
@@ -247,6 +360,24 @@ public sealed class AppController : IDisposable
         };
         _settingsWindow.Show();
         _settingsWindow.Activate();
+    }
+
+    /// <summary>Each window gets its own view model over the same live settings; edits from one refresh the other.</summary>
+    private SettingsViewModel CreateSettingsViewModel()
+    {
+        SettingsViewModel? viewModel = null;
+        viewModel = new SettingsViewModel(
+            _settings,
+            NetworkSpeedService.GetSelectableAdapterNames(),
+            _hardwareMonitorService.GpuNames,
+            ElevationHelper.IsElevated,
+            HardwareMonitorService.IsPawnIoDriverInstalled(),
+            onSettingsChanged: () => OnSettingsEdited(viewModel),
+            readStartWithWindows: _startupService.IsEnabled,
+            writeStartWithWindows: SetStartWithWindows,
+            restartAsAdministrator: RestartAsAdministrator,
+            resetToDefaults: ResetSettingsToDefaults);
+        return viewModel;
     }
 
     /// <summary>Elevated runs use a logon task so temperatures keep working after sign-in.</summary>
@@ -274,6 +405,7 @@ public sealed class AppController : IDisposable
         }
 
         _settingsViewModel?.RefreshAll();
+        _mainViewModel?.Options.RefreshAll();
     }
 
     private void RestartAsAdministrator()
@@ -282,7 +414,7 @@ public sealed class AppController : IDisposable
         var arguments = $"{App.RestartedArgument} {StartupService.MinimizedArgument}";
         if (ElevationHelper.TryStartElevatedInstance(arguments))
         {
-            Application.Current.Shutdown();
+            ExitApplication();
         }
     }
 

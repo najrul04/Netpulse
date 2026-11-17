@@ -170,16 +170,10 @@ public sealed class OverlayViewModel : ViewModelBase
         GpuMemoryText = UnitFormatter.FormatMemory(hardware.GpuMemoryUsedGigabytes, hardware.GpuMemoryTotalGigabytes, useSpacedSeparator);
         DetailsText = UnitFormatter.FormatDetails(_lastSnapshot, _settings);
 
-        CpuLoadLevel = ClassifyUsage(hardware.CpuLoadPercent);
-        RamLoadLevel = ClassifyUsage(hardware.MemoryLoadPercent);
-        GpuLoadLevel = ClassifyUsage(hardware.GpuLoadPercent);
-        CpuTemperatureLevel = ClassifyTemperature(hardware.CpuTemperatureCelsius);
-        GpuTemperatureLevel = ClassifyTemperature(hardware.GpuTemperatureCelsius);
+        CpuLoadLevel = ThresholdClassifier.ClassifyUsage(hardware.CpuLoadPercent, _settings);
+        RamLoadLevel = ThresholdClassifier.ClassifyUsage(hardware.MemoryLoadPercent, _settings);
+        GpuLoadLevel = ThresholdClassifier.ClassifyUsage(hardware.GpuLoadPercent, _settings);
+        CpuTemperatureLevel = ThresholdClassifier.ClassifyTemperature(hardware.CpuTemperatureCelsius, _settings);
+        GpuTemperatureLevel = ThresholdClassifier.ClassifyTemperature(hardware.GpuTemperatureCelsius, _settings);
     }
-
-    private ThresholdLevel ClassifyUsage(double? percent) =>
-        ThresholdClassifier.Classify(percent, _settings.UsageWarningPercent, _settings.UsageCriticalPercent);
-
-    private ThresholdLevel ClassifyTemperature(double? celsius) =>
-        ThresholdClassifier.Classify(celsius, _settings.TemperatureWarningCelsius, _settings.TemperatureCriticalCelsius);
 }

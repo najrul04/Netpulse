@@ -16,6 +16,8 @@ public static class NativeWindowHelper
     private const uint SetWindowPosNoMove = 0x0002;
     private const uint SetWindowPosNoActivate = 0x0010;
     private const int ClassNameBufferLength = 64;
+    private const int DwmUseImmersiveDarkModeAttribute = 20;
+    private const uint AnyProcessIdentifier = uint.MaxValue;
     private static readonly IntPtr TopmostInsertAfter = new(-1);
     private static readonly string[] DesktopShellClassNames = ["Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd"];
 
@@ -77,6 +79,24 @@ public static class NativeWindowHelper
 
     public static void SetClickThrough(IntPtr windowHandle, bool isClickThrough) =>
         UpdateExtendedStyle(windowHandle, TransparentStyle, isClickThrough);
+
+    /// <summary>Gives a normal window a dark title bar to match its dark content. Older Windows builds ignore it.</summary>
+    public static void UseDarkTitleBar(IntPtr windowHandle)
+    {
+        if (windowHandle == IntPtr.Zero)
+        {
+            return;
+        }
+
+        var isEnabled = 1;
+        _ = DwmSetWindowAttribute(windowHandle, DwmUseImmersiveDarkModeAttribute, ref isEnabled, sizeof(int));
+    }
+
+    /// <summary>
+    /// Called by a second copy, which the user just started and so may take the foreground, to pass that
+    /// right on: without it Windows only flashes the running copy's window instead of bringing it to the front.
+    /// </summary>
+    public static void AllowAnyProcessToTakeForeground() => _ = AllowSetForegroundWindow(AnyProcessIdentifier);
 
     public static bool IsOnAnyMonitor(IntPtr windowHandle)
     {
@@ -155,6 +175,13 @@ public static class NativeWindowHelper
 
     [DllImport("user32.dll")]
     private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool AllowSetForegroundWindow(uint processId);
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr windowHandle, int attribute, ref int value, int size);
 
     [DllImport("user32.dll", EntryPoint = "GetClassNameW", CharSet = CharSet.Unicode)]
     private static extern int GetClassName(IntPtr windowHandle, [Out] char[] className, int maxCount);

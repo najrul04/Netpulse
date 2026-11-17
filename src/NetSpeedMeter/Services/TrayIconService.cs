@@ -7,8 +7,8 @@ namespace NetSpeedMeter.Services;
 public sealed class TrayIconService : IDisposable
 {
     private const int MaximumTooltipLength = 127;
-    private const string ShowOverlayText = "Show overlay";
-    private const string HideOverlayText = "Hide overlay";
+    private const string ShowOverlayText = "Show bar";
+    private const string HideOverlayText = "Hide bar";
     private const string AdminHintText = "Run as administrator to see temperatures";
 
     private readonly Func<TrayMenuState> _menuStateProvider;
@@ -24,12 +24,17 @@ public sealed class TrayIconService : IDisposable
     {
         _menuStateProvider = menuStateProvider;
 
+        // Bold marks the default item, the one a left-click on the icon performs.
+        var openItem = CreateItem($"Open {Helpers.AppPaths.ApplicationName}", () => OpenRequested?.Invoke(this, EventArgs.Empty));
+        openItem.Font = new Drawing.Font(openItem.Font, Drawing.FontStyle.Bold);
+
         _toggleOverlayItem = CreateItem(ShowOverlayText, () => ToggleOverlayRequested?.Invoke(this, EventArgs.Empty));
         _lockPositionItem = CreateItem("Lock position", () => LockPositionToggled?.Invoke(this, EventArgs.Empty));
         _clickThroughItem = CreateItem("Click-through", () => ClickThroughToggled?.Invoke(this, EventArgs.Empty));
         _startWithWindowsItem = CreateItem("Start with Windows", () => StartWithWindowsToggled?.Invoke(this, EventArgs.Empty));
 
         _menu = new Forms.ContextMenuStrip();
+        _menu.Items.Add(openItem);
         _menu.Items.Add(_toggleOverlayItem);
         _menu.Items.Add(new Forms.ToolStripSeparator());
         _menu.Items.Add(_lockPositionItem);
@@ -57,6 +62,8 @@ public sealed class TrayIconService : IDisposable
         };
         _notifyIcon.MouseClick += OnNotifyIconMouseClick;
     }
+
+    public event EventHandler? OpenRequested;
 
     public event EventHandler? ToggleOverlayRequested;
 
@@ -121,7 +128,7 @@ public sealed class TrayIconService : IDisposable
     {
         if (eventArgs.Button == Forms.MouseButtons.Left)
         {
-            ToggleOverlayRequested?.Invoke(this, EventArgs.Empty);
+            OpenRequested?.Invoke(this, EventArgs.Empty);
         }
     }
 }

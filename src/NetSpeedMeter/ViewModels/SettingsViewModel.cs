@@ -217,8 +217,14 @@ public sealed class SettingsViewModel : ViewModelBase
     public void RefreshAll()
     {
         _isStartWithWindowsEnabled = _readStartWithWindows();
-        OnPropertyChanged(string.Empty);
+        RefreshSettingValues();
     }
+
+    /// <summary>
+    /// Re-reads every setting after another window or the tray menu changed it. Unlike RefreshAll it does
+    /// not re-check Start with Windows, which runs schtasks.exe and is too slow for every slider step.
+    /// </summary>
+    public void RefreshSettingValues() => OnPropertyChanged(string.Empty);
 
     private void RefreshStartWithWindows()
     {
