@@ -1,32 +1,33 @@
 using System.Globalization;
+using System.Windows;
 using System.Windows.Data;
 using System.Windows.Media;
 using NetSpeedMeter.Models;
 
 namespace NetSpeedMeter.Helpers;
 
+/// <summary>
+/// Turns a threshold level into a text colour from the active theme. Pass ConverterParameter=Bar for the bar,
+/// whose colours suit what it sits on (the taskbar) rather than the app windows.
+/// </summary>
 [ValueConversion(typeof(ThresholdLevel), typeof(Brush))]
 public sealed class ThresholdColorConverter : IValueConverter
 {
-    public static readonly Brush NormalBrush = CreateFrozenBrush(0xED, 0xED, 0xED);
-    public static readonly Brush WarningBrush = CreateFrozenBrush(0xFF, 0xB0, 0x20);
-    public static readonly Brush CriticalBrush = CreateFrozenBrush(0xFF, 0x4D, 0x4D);
+    public const string BarParameter = "Bar";
 
-    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
-        value switch
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        var isBar = string.Equals(parameter as string, BarParameter, StringComparison.Ordinal);
+        var resourceKey = value switch
         {
-            ThresholdLevel.Critical => CriticalBrush,
-            ThresholdLevel.Warning => WarningBrush,
-            _ => NormalBrush,
+            ThresholdLevel.Critical => isBar ? "BarCriticalBrush" : "CriticalTextBrush",
+            ThresholdLevel.Warning => isBar ? "BarWarningBrush" : "WarningTextBrush",
+            _ => isBar ? "BarTextBrush" : "NormalTextBrush",
         };
+
+        return Application.Current?.TryFindResource(resourceKey) as Brush ?? Brushes.Gray;
+    }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
         throw new NotSupportedException();
-
-    private static SolidColorBrush CreateFrozenBrush(byte red, byte green, byte blue)
-    {
-        var brush = new SolidColorBrush(Color.FromRgb(red, green, blue));
-        brush.Freeze();
-        return brush;
-    }
 }

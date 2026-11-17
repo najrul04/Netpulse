@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Media;
 using NetSpeedMeter.Helpers;
+using NetSpeedMeter.Services;
 
 namespace NetSpeedMeter.Views;
 
@@ -10,6 +11,7 @@ public partial class SettingsWindow : Window
     {
         InitializeComponent();
         Title = $"{AppPaths.ApplicationName} settings";
+        SourceInitialized += (_, _) => ThemeService.ApplyTitleBar(this);
     }
 
     /// <summary>Centres this window on the monitor that shows the reference window.</summary>

@@ -3,11 +3,12 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media.Imaging;
 using NetSpeedMeter.Helpers;
+using NetSpeedMeter.Services;
 
 namespace NetSpeedMeter.Views;
 
 /// <summary>
-/// The app's main window. Code-behind holds window chrome only: placement, the dark title bar, and telling
+/// The app's main window. Code-behind holds window chrome only: placement, the themed title bar, and telling
 /// a user's close (which only closes this window) apart from a close request sent from outside.
 /// </summary>
 public partial class MainWindow : Window
@@ -113,7 +114,7 @@ public partial class MainWindow : Window
     private void OnSourceInitialized(object? sender, EventArgs eventArgs)
     {
         var handle = new WindowInteropHelper(this).Handle;
-        NativeWindowHelper.UseDarkTitleBar(handle);
+        ThemeService.ApplyTitleBar(this);
         HwndSource.FromHwnd(handle)?.AddHook(WindowMessageHook);
     }
 

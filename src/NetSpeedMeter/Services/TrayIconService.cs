@@ -94,6 +94,15 @@ public sealed class TrayIconService : IDisposable
         _notifyIcon.Text = limited;
     }
 
+    /// <summary>Redraws the right-click menu in the dark or light colours.</summary>
+    public void ApplyTheme(bool isDark)
+    {
+        var renderer = new TrayMenuRenderer(isDark);
+        _menu.Renderer = renderer;
+        _menu.BackColor = renderer.BackgroundColor;
+        _menu.ForeColor = renderer.TextColor;
+    }
+
     public void ShowMenuAtCursor()
     {
         RefreshMenuState();

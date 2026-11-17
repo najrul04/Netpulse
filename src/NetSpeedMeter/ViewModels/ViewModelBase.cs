@@ -20,6 +20,9 @@ public abstract class ViewModelBase : INotifyPropertyChanged
         return true;
     }
 
+    /// <summary>Makes every binding re-read this view model, for example after the colour theme changed.</summary>
+    public void RaiseAllPropertiesChanged() => OnPropertyChanged(string.Empty);
+
     protected void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 }

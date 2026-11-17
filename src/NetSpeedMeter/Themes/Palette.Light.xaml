@@ -1,0 +1,35 @@
+<!-- Light colours. Palette.Dark.xaml and Palette.Light.xaml must define the same keys; ThemeService swaps them at run time. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#F3F4F6" />
+    <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#E1E4E8" />
+    <SolidColorBrush x:Key="PopupBackgroundBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ControlBackgroundBrush" Color="#EEF0F3" />
+    <SolidColorBrush x:Key="ControlHoverBrush" Color="#E3E6EA" />
+    <SolidColorBrush x:Key="ControlPressedBrush" Color="#D7DBE0" />
+    <SolidColorBrush x:Key="ControlBorderBrush" Color="#C9CED6" />
+    <SolidColorBrush x:Key="ControlBorderHoverBrush" Color="#8F96A1" />
+    <SolidColorBrush x:Key="ItemHoverBrush" Color="#EDF1F7" />
+    <SolidColorBrush x:Key="ItemSelectedBrush" Color="#DCE6FB" />
+    <SolidColorBrush x:Key="SwitchThumbBrush" Color="#6B7280" />
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#55000000" />
+    <SolidColorBrush x:Key="FocusVisualBrush" Color="#CC000000" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#2563EB" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#1D4ED8" />
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="RunningBrush" Color="#16A34A" />
+    <SolidColorBrush x:Key="StagingBadgeBrush" Color="#FFB020" />
+    <SolidColorBrush x:Key="StagingBadgeTextBrush" Color="#1A1A1A" />
+    <SolidColorBrush x:Key="DangerBackgroundBrush" Color="#FDECEC" />
+    <SolidColorBrush x:Key="DangerHoverBrush" Color="#FADADA" />
+    <SolidColorBrush x:Key="DangerBorderBrush" Color="#F1B5B5" />
+    <SolidColorBrush x:Key="DangerTextBrush" Color="#B42318" />
+    <SolidColorBrush x:Key="HintBackgroundBrush" Color="#FFF6E3" />
+    <SolidColorBrush x:Key="HintBorderBrush" Color="#E0B050" />
+    <SolidColorBrush x:Key="NormalTextBrush" Color="#1F2328" />
+    <SolidColorBrush x:Key="LabelTextBrush" Color="#5F6670" />
+    <SolidColorBrush x:Key="WarningTextBrush" Color="#B45309" />
+    <SolidColorBrush x:Key="CriticalTextBrush" Color="#DC2626" />
+    <SolidColorBrush x:Key="PanelBackgroundBrush" Color="#F0F7F7F8" />
+</ResourceDictionary>

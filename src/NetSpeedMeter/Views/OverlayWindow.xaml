@@ -24,13 +24,13 @@
         <Style x:Key="ReadingText" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Courier New" />
             <Setter Property="FontSize" Value="{Binding TextFontSize}" />
-            <Setter Property="Foreground" Value="{StaticResource NormalTextBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource BarTextBrush}" />
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="Margin" Value="0,0,8,0" />
         </Style>
 
         <Style x:Key="LabelText" TargetType="TextBlock" BasedOn="{StaticResource ReadingText}">
-            <Setter Property="Foreground" Value="{StaticResource LabelTextBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource BarLabelTextBrush}" />
             <Setter Property="Margin" Value="0,0,4,0" />
         </Style>
 
@@ -54,8 +54,8 @@
     <Border CornerRadius="8" Padding="10,4,4,4">
         <Border.Style>
             <Style TargetType="Border">
-                <Setter Property="Background" Value="{StaticResource PanelBackgroundBrush}" />
-                <Setter Property="BorderBrush" Value="{StaticResource PanelBorderBrush}" />
+                <Setter Property="Background" Value="{DynamicResource BarPanelBackgroundBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource BarPanelBorderBrush}" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding IsDockedToTaskbar}" Value="True">
@@ -94,13 +94,13 @@
                                 Visibility="{Binding ShowCpu, Converter={StaticResource VisibleWhenTrue}}">
                         <TextBlock Style="{StaticResource LabelText}" Text="CPU" />
                         <TextBlock Style="{StaticResource ReadingText}" Text="{Binding CpuLoadText}"
-                                   Foreground="{Binding CpuLoadLevel, Converter={StaticResource ThresholdColor}}" />
+                                   Foreground="{Binding CpuLoadLevel, Converter={StaticResource ThresholdColor}, ConverterParameter=Bar}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource ReadingGroup}"
                                 Visibility="{Binding ShowRam, Converter={StaticResource VisibleWhenTrue}}">
                         <TextBlock Style="{StaticResource LabelText}" Text="RAM" />
                         <TextBlock Style="{StaticResource ReadingText}" Text="{Binding RamLoadText}"
-                                   Foreground="{Binding RamLoadLevel, Converter={StaticResource ThresholdColor}}" />
+                                   Foreground="{Binding RamLoadLevel, Converter={StaticResource ThresholdColor}, ConverterParameter=Bar}" />
                     </StackPanel>
                 </StackPanel>
 
@@ -109,12 +109,12 @@
                     <StackPanel Style="{StaticResource ReadingGroup}">
                         <TextBlock Style="{StaticResource LabelText}" Text="GPU" />
                         <TextBlock Style="{StaticResource ReadingText}" Text="{Binding GpuLoadText}"
-                                   Foreground="{Binding GpuLoadLevel, Converter={StaticResource ThresholdColor}}" />
+                                   Foreground="{Binding GpuLoadLevel, Converter={StaticResource ThresholdColor}, ConverterParameter=Bar}" />
                     </StackPanel>
                     <StackPanel Style="{StaticResource ReadingGroup}">
                         <TextBlock Style="{StaticResource LabelText}" Text="TMP" />
                         <TextBlock Style="{StaticResource ReadingText}" Text="{Binding GpuTemperatureText}"
-                                   Foreground="{Binding GpuTemperatureLevel, Converter={StaticResource ThresholdColor}}" />
+                                   Foreground="{Binding GpuTemperatureLevel, Converter={StaticResource ThresholdColor}, ConverterParameter=Bar}" />
                     </StackPanel>
                 </StackPanel>
             </StackPanel>
@@ -137,9 +137,9 @@
                             Visibility="{Binding ShowCpu, Converter={StaticResource VisibleWhenTrue}}">
                     <TextBlock Style="{StaticResource LabelText}" Text="CPU" />
                     <TextBlock Style="{StaticResource ReadingText}" Text="{Binding CpuLoadText}"
-                               Foreground="{Binding CpuLoadLevel, Converter={StaticResource ThresholdColor}}" />
+                               Foreground="{Binding CpuLoadLevel, Converter={StaticResource ThresholdColor}, ConverterParameter=Bar}" />
                     <TextBlock Style="{StaticResource ReadingText}" Text="{Binding CpuTemperatureText}"
-                               Foreground="{Binding CpuTemperatureLevel, Converter={StaticResource ThresholdColor}}" />
+                               Foreground="{Binding CpuTemperatureLevel, Converter={StaticResource ThresholdColor}, ConverterParameter=Bar}" />
                     <TextBlock Style="{StaticResource GroupSeparator}"
                                Visibility="{Binding ShowSeparatorAfterCpu, Converter={StaticResource VisibleWhenTrue}}" />
                 </StackPanel>
@@ -148,7 +148,7 @@
                             Visibility="{Binding ShowRam, Converter={StaticResource VisibleWhenTrue}}">
                     <TextBlock Style="{StaticResource LabelText}" Text="RAM" />
                     <TextBlock Style="{StaticResource ReadingText}" Text="{Binding RamLoadText}"
-                               Foreground="{Binding RamLoadLevel, Converter={StaticResource ThresholdColor}}" />
+                               Foreground="{Binding RamLoadLevel, Converter={StaticResource ThresholdColor}, ConverterParameter=Bar}" />
                     <TextBlock Style="{StaticResource ReadingText}" Text="{Binding RamAmountText}" />
                     <TextBlock Style="{StaticResource GroupSeparator}"
                                Visibility="{Binding ShowSeparatorAfterRam, Converter={StaticResource VisibleWhenTrue}}" />
@@ -158,9 +158,9 @@
                             Visibility="{Binding ShowGpu, Converter={StaticResource VisibleWhenTrue}}">
                     <TextBlock Style="{StaticResource LabelText}" Text="GPU" />
                     <TextBlock Style="{StaticResource ReadingText}" Text="{Binding GpuLoadText}"
-                               Foreground="{Binding GpuLoadLevel, Converter={StaticResource ThresholdColor}}" />
+                               Foreground="{Binding GpuLoadLevel, Converter={StaticResource ThresholdColor}, ConverterParameter=Bar}" />
                     <TextBlock Style="{StaticResource ReadingText}" Text="{Binding GpuTemperatureText}"
-                               Foreground="{Binding GpuTemperatureLevel, Converter={StaticResource ThresholdColor}}" />
+                               Foreground="{Binding GpuTemperatureLevel, Converter={StaticResource ThresholdColor}, ConverterParameter=Bar}" />
                     <TextBlock Style="{StaticResource ReadingText}" Text="{Binding GpuMemoryText}" />
                 </StackPanel>
             </StackPanel>

@@ -23,6 +23,8 @@ public sealed class AppSettings
 
     public OverlayLayout Layout { get; set; } = OverlayLayout.Compact;
 
+    public AppTheme Theme { get; set; } = AppTheme.Dark;
+
     public OverlayFontSize FontSize { get; set; } = OverlayFontSize.Medium;
 
     public int OpacityPercent { get; set; } = MaximumOpacityPercent;
@@ -73,6 +75,7 @@ public sealed class AppSettings
     {
         RefreshIntervalMilliseconds = source.RefreshIntervalMilliseconds;
         Layout = source.Layout;
+        Theme = source.Theme;
         FontSize = source.FontSize;
         OpacityPercent = source.OpacityPercent;
         ShowNetwork = source.ShowNetwork;
@@ -104,6 +107,7 @@ public sealed class AppSettings
         }
 
         Layout = Enum.IsDefined(Layout) ? Layout : OverlayLayout.Compact;
+        Theme = Enum.IsDefined(Theme) ? Theme : AppTheme.Dark;
         FontSize = Enum.IsDefined(FontSize) ? FontSize : OverlayFontSize.Medium;
         NetworkUnit = Enum.IsDefined(NetworkUnit) ? NetworkUnit : NetworkSpeedUnit.Bits;
         TemperatureUnit = Enum.IsDefined(TemperatureUnit) ? TemperatureUnit : TemperatureUnit.Celsius;

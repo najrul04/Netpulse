@@ -7,71 +7,67 @@
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:SettingsViewModel}"
         Icon="/Assets/app.ico"
-        Width="460"
-        Height="700"
-        MinWidth="400"
+        Width="480"
+        Height="720"
+        MinWidth="420"
         MinHeight="400"
         WindowStartupLocation="Manual"
-        ShowInTaskbar="True">
+        ShowInTaskbar="True"
+        UseLayoutRounding="True"
+        FontFamily="Segoe UI"
+        FontSize="13"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        Foreground="{DynamicResource NormalTextBrush}">
 
+    <!-- Control styles and colours come from Themes/Controls.xaml and the active palette. -->
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="VisibleWhenTrue" />
 
-        <Style TargetType="GroupBox">
-            <Setter Property="Margin" Value="0,0,0,10" />
-            <Setter Property="Padding" Value="8,6" />
-        </Style>
-        <Style TargetType="ComboBox">
-            <Setter Property="Margin" Value="0,2,0,6" />
-        </Style>
-        <Style TargetType="CheckBox">
-            <Setter Property="Margin" Value="0,3" />
-        </Style>
         <Style x:Key="FieldLabel" TargetType="TextBlock">
-            <Setter Property="Margin" Value="0,2,0,0" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+            <Setter Property="Foreground" Value="{DynamicResource LabelTextBrush}" />
         </Style>
         <Style x:Key="ValueLabel" TargetType="TextBlock">
             <Setter Property="Width" Value="56" />
             <Setter Property="TextAlignment" Value="Right" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
-        <Style TargetType="Slider">
-            <Setter Property="IsSnapToTickEnabled" Value="True" />
-            <Setter Property="TickFrequency" Value="1" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
     </Window.Resources>
 
-    <DockPanel Margin="12">
-        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
-            <Button Content="Reset to defaults" Command="{Binding ResetToDefaultsCommand}" Padding="10,4" Margin="0,0,8,0" />
-            <Button Content="Close" Click="OnCloseClick" IsCancel="True" Padding="16,4" />
-        </StackPanel>
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,1,0,0"
+                Background="{DynamicResource CardBackgroundBrush}" Padding="16,10">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Reset to defaults" Command="{Binding ResetToDefaultsCommand}" Margin="0,0,8,0" />
+                <Button Style="{StaticResource AccentButton}" Content="Close" Click="OnCloseClick" IsCancel="True" Padding="20,7" />
+            </StackPanel>
+        </Border>
 
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <StackPanel Margin="16,16,16,4">
 
                 <Border Visibility="{Binding ShowAdministratorHint, Converter={StaticResource VisibleWhenTrue}}"
-                        Background="#FFF6E3" BorderBrush="#E0B050" BorderThickness="1" CornerRadius="4"
-                        Padding="10,8" Margin="0,0,0,10">
+                        Style="{StaticResource HintBox}">
                     <StackPanel>
                         <TextBlock FontWeight="SemiBold" Text="⚠ Run as administrator to see temperatures" TextWrapping="Wrap" />
                         <TextBlock Margin="0,4,0,6" TextWrapping="Wrap"
                                    Text="CPU temperature also needs the free PawnIO driver. The README explains how to get it." />
-                        <Button HorizontalAlignment="Left" Padding="10,3" Content="Restart as administrator"
+                        <Button HorizontalAlignment="Left" Content="Restart as administrator"
                                 Command="{Binding RestartAsAdministratorCommand}" />
                     </StackPanel>
                 </Border>
 
                 <Border Visibility="{Binding ShowDriverHint, Converter={StaticResource VisibleWhenTrue}}"
-                        Background="#FFF6E3" BorderBrush="#E0B050" BorderThickness="1" CornerRadius="4"
-                        Padding="10,8" Margin="0,0,0,10">
+                        Style="{StaticResource HintBox}">
                     <TextBlock TextWrapping="Wrap"
                                Text="⚠ The PawnIO driver is not installed, so CPU temperature may show n/a. The README explains how to get it." />
                 </Border>
 
                 <GroupBox Header="Display">
                     <StackPanel>
+                        <TextBlock Style="{StaticResource FieldLabel}" Text="Theme (System follows the Windows app colour setting)" TextWrapping="Wrap" />
+                        <ComboBox ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding Theme}" />
+
                         <TextBlock Style="{StaticResource FieldLabel}" Text="Refresh interval (milliseconds)" />
                         <ComboBox ItemsSource="{Binding RefreshIntervalOptions}" SelectedItem="{Binding RefreshIntervalMilliseconds}" />
 
@@ -115,7 +111,7 @@
                         <TextBlock Style="{StaticResource FieldLabel}" Text="Graphics card" />
                         <ComboBox ItemsSource="{Binding GpuOptions}" SelectedItem="{Binding SelectedGpuOption}" />
                         <TextBlock Visibility="{Binding ShowGpuListHint, Converter={StaticResource VisibleWhenTrue}}"
-                                   TextWrapping="Wrap" Margin="0,0,0,6" Foreground="#555"
+                                   TextWrapping="Wrap" Margin="0,0,0,6" Foreground="{DynamicResource LabelTextBrush}"
                                    Text="Tick GPU under Visible readings, then reopen Settings to choose a card." />
 
                         <TextBlock Style="{StaticResource FieldLabel}" Text="Temperature unit" />

@@ -14,7 +14,9 @@ public static class NativeWindowHelper
     private const uint AppBarGetTaskbarPosition = 0x00000005;
     private const uint SetWindowPosNoSize = 0x0001;
     private const uint SetWindowPosNoMove = 0x0002;
+    private const uint SetWindowPosNoZOrder = 0x0004;
     private const uint SetWindowPosNoActivate = 0x0010;
+    private const uint SetWindowPosFrameChanged = 0x0020;
     private const int ClassNameBufferLength = 64;
     private const int DwmUseImmersiveDarkModeAttribute = 20;
     private const uint AnyProcessIdentifier = uint.MaxValue;
@@ -80,16 +82,20 @@ public static class NativeWindowHelper
     public static void SetClickThrough(IntPtr windowHandle, bool isClickThrough) =>
         UpdateExtendedStyle(windowHandle, TransparentStyle, isClickThrough);
 
-    /// <summary>Gives a normal window a dark title bar to match its dark content. Older Windows builds ignore it.</summary>
-    public static void UseDarkTitleBar(IntPtr windowHandle)
+    /// <summary>Gives a normal window a dark or light title bar to match its content. Older Windows builds ignore it.</summary>
+    public static void SetDarkTitleBar(IntPtr windowHandle, bool isDark)
     {
         if (windowHandle == IntPtr.Zero)
         {
             return;
         }
 
-        var isEnabled = 1;
+        var isEnabled = isDark ? 1 : 0;
         _ = DwmSetWindowAttribute(windowHandle, DwmUseImmersiveDarkModeAttribute, ref isEnabled, sizeof(int));
+
+        // Without a frame change an open window keeps its old title bar colour until it is next activated.
+        SetWindowPos(windowHandle, IntPtr.Zero, 0, 0, 0, 0,
+            SetWindowPosNoMove | SetWindowPosNoSize | SetWindowPosNoZOrder | SetWindowPosNoActivate | SetWindowPosFrameChanged);
     }
 
     /// <summary>

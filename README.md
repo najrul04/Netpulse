@@ -36,12 +36,18 @@ Pick one in Settings:
 
 Each group (Network, CPU, RAM, GPU) can be hidden. The bar shrinks to fit.
 
+## Dark and light mode
+
+The app is dark by default. Pick **Dark**, **Light** or **System** under Theme in the app window or in Settings. **System** follows the Windows app colour setting (Settings → Personalization → Colors) and switches when you change it.
+
+The theme covers the app window, Settings, the tray menu and the hover details. On the taskbar, the bar's text matches the taskbar's own colour, so it stays readable whatever theme you choose. The floating bar uses the app theme.
+
 ## Using it
 
 - **Open NetSpeedMeter** from the Start menu or the desktop shortcut to get its window: live readings, the everyday options, and buttons for all settings, Restart as administrator and Exit. If it is already running, the window comes to the front.
 - When Windows starts, only the bar and the tray icon appear. Open the window from the Start menu, the tray icon or the bar.
 - **Sit on the taskbar** (on by default): the bar lives on the taskbar. Drag it sideways to move it. It hides while a fullscreen video or game is in front, like the taskbar does.
-- Turn "Sit on the taskbar" off to get a floating dark panel you can drag anywhere.
+- Turn "Sit on the taskbar" off to get a floating panel you can drag anywhere.
 - **Right-click** the bar or the tray icon for the menu.
 - **Double-click** the bar to open the window.
 - **Left-click** the tray icon to open the window. **Show bar** / **Hide bar** in the menu shows or hides the bar.
@@ -182,7 +188,6 @@ If the settings file is broken or missing, the app starts with defaults and writ
 ## Known limits
 
 - **Exclusive fullscreen games:** the bar does not draw over them. It hides while any fullscreen app is in front.
-- **Light taskbar:** the text is white, so it is hard to read on a light (Windows light mode) taskbar. Turn off "Sit on the taskbar" to use the dark panel instead.
 - **Auto-hide taskbar:** when the taskbar hides, the docked bar stays where the taskbar was.
 - **Two GPUs (for example a laptop or a desktop with integrated graphics):** the app picks the card with the most video memory. Choose another in Settings.
 - **CPU usage** is measured as "time not idle". Task Manager's "Utility" figure also counts boost clock speed, so it can read a few points higher.

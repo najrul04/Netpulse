@@ -50,6 +50,8 @@ public sealed class SettingsViewModel : ViewModelBase
 
     public IReadOnlyList<OverlayLayout> LayoutOptions { get; } = Enum.GetValues<OverlayLayout>();
 
+    public IReadOnlyList<AppTheme> ThemeOptions { get; } = Enum.GetValues<AppTheme>();
+
     public IReadOnlyList<OverlayFontSize> FontSizeOptions { get; } = Enum.GetValues<OverlayFontSize>();
 
     public IReadOnlyList<NetworkSpeedUnit> NetworkUnitOptions { get; } = Enum.GetValues<NetworkSpeedUnit>();
@@ -90,6 +92,12 @@ public sealed class SettingsViewModel : ViewModelBase
     {
         get => _settings.Layout;
         set => UpdateSetting(_settings.Layout, value, v => _settings.Layout = v);
+    }
+
+    public AppTheme Theme
+    {
+        get => _settings.Theme;
+        set => UpdateSetting(_settings.Theme, value, v => _settings.Theme = v);
     }
 
     public OverlayFontSize FontSize

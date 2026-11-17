@@ -116,6 +116,24 @@ public sealed class MainViewModel : ViewModelBase
         set => SelectLayout(value, OverlayLayout.Vertical);
     }
 
+    public bool IsDarkThemeSelected
+    {
+        get => Options.Theme == AppTheme.Dark;
+        set => SelectTheme(value, AppTheme.Dark);
+    }
+
+    public bool IsLightThemeSelected
+    {
+        get => Options.Theme == AppTheme.Light;
+        set => SelectTheme(value, AppTheme.Light);
+    }
+
+    public bool IsSystemThemeSelected
+    {
+        get => Options.Theme == AppTheme.System;
+        set => SelectTheme(value, AppTheme.System);
+    }
+
     public string DownloadText { get => _downloadText; private set => SetProperty(ref _downloadText, value); }
 
     public string UploadText { get => _uploadText; private set => SetProperty(ref _uploadText, value); }
@@ -207,6 +225,14 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
+    private void SelectTheme(bool isSelected, AppTheme theme)
+    {
+        if (isSelected)
+        {
+            Options.Theme = theme;
+        }
+    }
+
     private void OnOptionsPropertyChanged(object? sender, PropertyChangedEventArgs eventArgs)
     {
         var propertyName = eventArgs.PropertyName;
@@ -217,6 +243,13 @@ public sealed class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(IsCompactLayoutSelected));
             OnPropertyChanged(nameof(IsHorizontalLayoutSelected));
             OnPropertyChanged(nameof(IsVerticalLayoutSelected));
+        }
+
+        if (refreshesEverything || propertyName == nameof(SettingsViewModel.Theme))
+        {
+            OnPropertyChanged(nameof(IsDarkThemeSelected));
+            OnPropertyChanged(nameof(IsLightThemeSelected));
+            OnPropertyChanged(nameof(IsSystemThemeSelected));
         }
 
         if (refreshesEverything || propertyName == nameof(SettingsViewModel.DockOnTaskbar))

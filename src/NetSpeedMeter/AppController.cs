@@ -53,6 +53,8 @@ public sealed class AppController : IDisposable
         _hardwareMonitorService.SelectGpu(_settings.GpuName);
         _hardwareMonitorService.SetGpuMonitoringEnabled(_settings.ShowGpu);
         _overlayViewModel.ApplySettings(_settings);
+        ThemeService.Changed += OnThemeChanged;
+        ApplyTheme();
 
         _overlayWindow = new OverlayWindow { DataContext = _overlayViewModel };
         _overlayWindow.RestorePosition(_settings.WindowLeft, _settings.WindowTop);
@@ -80,8 +82,11 @@ public sealed class AppController : IDisposable
         _samplerService.SnapshotProduced += OnSnapshotProduced;
         _samplerService.Start(_settings.RefreshIntervalMilliseconds);
 
+        _trayIconService.ApplyTheme(ThemeService.IsDark);
+
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
+        SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
     }
 
     /// <summary>Opens the main window, or restores and activates it when it is already open.</summary>
@@ -119,6 +124,8 @@ public sealed class AppController : IDisposable
         _isExiting = true;
         SystemEvents.PowerModeChanged -= OnPowerModeChanged;
         SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+        SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+        ThemeService.Changed -= OnThemeChanged;
 
         _samplerService.SnapshotProduced -= OnSnapshotProduced;
         _samplerService.Dispose();
@@ -202,6 +209,7 @@ public sealed class AppController : IDisposable
         }
 
         _mainViewModel?.RefreshReadings();
+        ApplyTheme();
         _samplerService.ChangeInterval(_settings.RefreshIntervalMilliseconds);
         _networkSpeedService.SelectAdapter(_settings.NetworkAdapterName);
         _hardwareMonitorService.SelectGpu(_settings.GpuName);
@@ -428,6 +436,32 @@ public sealed class AppController : IDisposable
 
     private void OnDisplaySettingsChanged(object? sender, EventArgs eventArgs) =>
         _dispatcher.BeginInvoke(HandleEnvironmentChange);
+
+    /// <summary>The bar's colours follow the taskbar while docked, so they depend on DockOnTaskbar as well as the theme.</summary>
+    private void ApplyTheme() => ThemeService.Apply(_settings.Theme, _settings.DockOnTaskbar);
+
+    /// <summary>Windows dark/light mode may have changed; it matters for the "System" theme and the docked bar.</summary>
+    private void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs eventArgs)
+    {
+        if (eventArgs.Category is UserPreferenceCategory.General or UserPreferenceCategory.Color or UserPreferenceCategory.VisualStyle)
+        {
+            _dispatcher.BeginInvoke(() =>
+            {
+                if (!_isDisposed)
+                {
+                    ApplyTheme();
+                }
+            });
+        }
+    }
+
+    /// <summary>Threshold colours come from a converter, so their bindings must be re-read when the palette changes.</summary>
+    private void OnThemeChanged(object? sender, EventArgs eventArgs)
+    {
+        _overlayViewModel.RaiseAllPropertiesChanged();
+        _mainViewModel?.RaiseAllPropertiesChanged();
+        _trayIconService?.ApplyTheme(ThemeService.IsDark);
+    }
 
     private void HandleEnvironmentChange()
     {
