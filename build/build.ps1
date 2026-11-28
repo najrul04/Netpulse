@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Builds a NetSpeedMeter installer for one release channel.
+    Builds a NetPulse installer for one release channel.
 
 .EXAMPLE
     .\build\build.ps1                      # production installer
@@ -8,7 +8,7 @@
     .\build\build.ps1 -SkipInstaller       # only the self-contained exe
 
 .NOTES
-    Output goes to artifacts\<channel>\. The version comes from src\NetSpeedMeter\NetSpeedMeter.csproj.
+    Output goes to artifacts\<channel>\. The version comes from src\NetPulse\NetPulse.csproj.
     The installer needs Inno Setup 6:  winget install JRSoftware.InnoSetup
 #>
 [CmdletBinding()]
@@ -21,8 +21,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = Split-Path -Parent $PSScriptRoot
-$projectFile = Join-Path $repositoryRoot 'src\NetSpeedMeter\NetSpeedMeter.csproj'
-$installerScript = Join-Path $repositoryRoot 'installer\NetSpeedMeter.iss'
+$projectFile = Join-Path $repositoryRoot 'src\NetPulse\NetPulse.csproj'
+$installerScript = Join-Path $repositoryRoot 'installer\NetPulse.iss'
 $channelFolder = Join-Path $repositoryRoot ("artifacts\" + $Channel.ToLowerInvariant())
 $appFolder = Join-Path $channelFolder 'app'
 $runtimeIdentifier = 'win-x64'
@@ -54,7 +54,7 @@ $version = (& dotnet msbuild $projectFile -nologo -getProperty:Version "-p:Chann
 if ($LASTEXITCODE -ne 0 -or -not $version) {
     throw "Could not read the version from $projectFile."
 }
-Write-Host "NetSpeedMeter $Channel $version" -ForegroundColor Green
+Write-Host "NetPulse $Channel $version" -ForegroundColor Green
 
 if (Test-Path $channelFolder) {
     Remove-Item -Recurse -Force $channelFolder

@@ -1,0 +1,70 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Release channel. Production is the default; build staging with -p:Channel=Staging.
+    Staging gets its own name, exe, settings folder, startup entry and icon, so both can be installed side by side.
+  -->
+  <PropertyGroup>
+    <Channel Condition="'$(Channel)' == ''">Production</Channel>
+    <!-- The one place the version number lives. The build script and installer read it from here. -->
+    <Version>1.1.0</Version>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- WFO0003 asks WinForms apps to set DPI in code instead of the manifest. This is a WPF app that
+         only borrows NotifyIcon, and WPF reads PerMonitorV2 from the manifest, so the manifest is correct. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <RootNamespace>NetPulse</RootNamespace>
+    <!-- An always-on background app: no background GC thread, smaller heap. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
+    <!-- Single-file publish also packs the hardware library's native helper DLLs into the exe. -->
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Channel)' == 'Production'">
+    <AssemblyName>NetPulse</AssemblyName>
+    <Product>NetPulse</Product>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Channel)' == 'Staging'">
+    <AssemblyName>NetPulse.Staging</AssemblyName>
+    <Product>NetPulse Staging</Product>
+    <ApplicationIcon>Assets\app-staging.ico</ApplicationIcon>
+    <DefineConstants>$(DefineConstants);STAGING</DefineConstants>
+    <InformationalVersion>$(Version)-staging</InformationalVersion>
+  </PropertyGroup>
+
+  <Target Name="ValidateChannel" BeforeTargets="BeforeBuild">
+    <Error Condition="'$(Channel)' != 'Production' and '$(Channel)' != 'Staging'"
+           Text="Unknown Channel '$(Channel)'. Use Production or Staging." />
+  </Target>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <!-- Both channels load the icon from the same resource path; only the file behind it differs. -->
+  <ItemGroup Condition="'$(Channel)' == 'Production'">
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(Channel)' == 'Staging'">
+    <Resource Include="Assets\app-staging.ico" Link="Assets\app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
+  </ItemGroup>
+
+</Project>

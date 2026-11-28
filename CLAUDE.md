@@ -36,8 +36,8 @@ Web search and web fetch are blocked outright in `.claude/settings.json`, along 
 ### The one approved remote: GitHub (owner decision, 2026-11-17)
 
 - The source code lives in the owner's repo `github.com/najrul04/Netpulse` (remote `origin`). No other remote, host or service.
-- The repo is **private** (owner decision, 2026-11-17). Do not suggest making it public again unless asked. Even so, never commit secrets, personal data, logs or settings files.
-- GitHub Actions (`.github/workflows/build.yml`) builds installers on GitHub: staging pushes give a test artifact, `v*` tags on `production` publish a Release that only repo members can see. The owner downloads the installer from there and shares the file directly. Changing the workflow follows the same staging-first rule.
+- The repo is **public and open source under MIT** (owner decision, 2026-11-28, reversing the private decision of 2026-11-17). Everything committed, history included, is public: never commit secrets, personal data, logs, settings files or local tools (`.probe/` stays ignored). `docs/PORTFOLIO.md` and `docs/screenshots/` are the owner's private notes and stay untracked.
+- GitHub Actions (`.github/workflows/build.yml`) builds installers on GitHub: staging pushes give a test artifact, `v*` tags on `production` publish a public Release; mohonalabs.com links to `releases/latest`, so the newest release is the public download. Changing the workflow follows the same staging-first rule.
 - **Claude may `git push` to `origin`** (this repo only) to carry out what the owner asked, including release tags. Adding or changing remotes stays blocked in `.claude/settings.json`, as do `gh`, web access and connectors.
 - What the owner means by "nothing leaves this terminal": no Artifacts, hosted pages, cloud docs, connectors or Claude cloud features. Their own GitHub repo is allowed (owner clarification, 2026-11-17).
 - Never commit build output or installers (`bin/`, `obj/`, `publish/`, `artifacts/`); `.gitignore` covers them.
@@ -47,7 +47,7 @@ Web search and web fetch are blocked outright in `.claude/settings.json`, along 
 - `production` is the main (default) branch. Production installers are built only from `production`: `build\build.ps1 -Channel Production`. There is no `main` branch.
 - `staging` is where changes are made and tested first, with `build\build.ps1 -Channel Staging`.
 - Do new work on `staging`. Merge `staging` into `production` only when the owner says the staging build is good.
-- Raise `<Version>` in `src\NetSpeedMeter\NetSpeedMeter.csproj` for every production release, so installers upgrade older copies.
+- Raise `<Version>` in `src\NetPulse\NetPulse.csproj` for every production release, so installers upgrade older copies.
 
 ### When a task seems to need something outside
 
