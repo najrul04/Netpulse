@@ -1,4 +1,4 @@
-# NetSpeedMeter
+# NetPulse
 
 A tiny live system monitor for Windows 11. By default it sits on your taskbar, just right of the weather widget, and looks like this:
 
@@ -11,11 +11,23 @@ Hover over it to see every detail. It updates once per second and is light enoug
 
 ## Download and install
 
-1. Get **NetSpeedMeter-Setup-x.y.z.exe**. The repo owner downloads it from the [Releases page](https://github.com/najrul04/Netpulse/releases/latest) (the repo is private, so only its members can open that page) and shares the file.
+1. Download **NetPulse-Setup-x.y.z.exe** from the [latest release](https://github.com/najrul04/Netpulse/releases/latest).
 2. Run it. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**. This appears because the installer is not digitally signed.
-3. Done. The NetSpeedMeter window opens, the bar appears on your taskbar, and it starts with Windows. You do not need to install .NET.
+3. Done. The NetPulse window opens, the bar appears on your taskbar, and it starts with Windows. You do not need to install .NET.
 
-To remove it: Windows Settings → Apps → NetSpeedMeter → Uninstall.
+To remove it: Windows Settings → Apps → NetPulse → Uninstall.
+
+### Renamed from NetSpeedMeter
+
+NetPulse was called NetSpeedMeter up to version 1.0.2. Installing 1.1.0 or newer over it upgrades it in place:
+
+- The old program, its shortcuts and its Apps entry are replaced by NetPulse.
+- Your settings are copied from `%AppData%\NetSpeedMeter` to `%AppData%\NetPulse`. The old folder stays, in case you go back.
+- "Start with Windows" moves to the new name.
+
+One exception: if the old version ran as administrator with "Start with Windows" on, its startup task can only be removed with administrator rights. Use **Restart as administrator** in NetPulse once and it removes the old task. Until then, the old task fails silently at sign-in, because its program is gone.
+
+The same applies to the staging channel (NetSpeedMeter Staging becomes NetPulse Staging).
 
 ## What it shows
 
@@ -44,7 +56,7 @@ The theme covers the app window, Settings, the tray menu and the hover details. 
 
 ## Using it
 
-- **Open NetSpeedMeter** from the Start menu or the desktop shortcut to get its window: live readings, the everyday options, and buttons for all settings, Restart as administrator and Exit. If it is already running, the window comes to the front.
+- **Open NetPulse** from the Start menu or the desktop shortcut to get its window: live readings, the everyday options, and buttons for all settings, Restart as administrator and Exit. If it is already running, the window comes to the front.
 - When Windows starts, only the bar and the tray icon appear. Open the window from the Start menu, the tray icon or the bar.
 - **Sit on the taskbar** (on by default): the bar lives on the taskbar. Drag it sideways to move it. It hides while a fullscreen video or game is in front, like the taskbar does.
 - Turn "Sit on the taskbar" off to get a floating panel you can drag anywhere.
@@ -66,7 +78,7 @@ Build and run from this folder:
 
 ```
 dotnet build -c Release
-dotnet run --project src/NetSpeedMeter -c Release
+dotnet run --project src/NetPulse -c Release
 ```
 
 ## Staging and production
@@ -75,11 +87,11 @@ There are two release channels:
 
 | | Production | Staging |
 |---|---|---|
-| Name | NetSpeedMeter | NetSpeedMeter Staging |
-| Exe | `NetSpeedMeter.exe` | `NetSpeedMeter.Staging.exe` |
+| Name | NetPulse | NetPulse Staging |
+| Exe | `NetPulse.exe` | `NetPulse.Staging.exe` |
 | Icon | dark tile | amber tile |
-| Settings folder | `%AppData%\NetSpeedMeter` | `%AppData%\NetSpeedMeter Staging` |
-| Installer | `NetSpeedMeter-Setup-<version>.exe` | `NetSpeedMeter-Staging-Setup-<version>.exe` |
+| Settings folder | `%AppData%\NetPulse` | `%AppData%\NetPulse Staging` |
+| Installer | `NetPulse-Setup-<version>.exe` | `NetPulse-Staging-Setup-<version>.exe` |
 
 They never share settings, startup entries or the single-copy lock, so both can be installed and run at the same time. The staging tray tooltip starts with `[Staging]`.
 
@@ -88,8 +100,8 @@ Use staging to try a change on your own PC first. When it looks right, build pro
 Pick the channel when building:
 
 ```
-dotnet build src/NetSpeedMeter -c Release -p:Channel=Staging
-dotnet build src/NetSpeedMeter -c Release -p:Channel=Production
+dotnet build src/NetPulse -c Release -p:Channel=Staging
+dotnet build src/NetPulse -c Release -p:Channel=Production
 ```
 
 Production is the default when no channel is given.
@@ -111,15 +123,15 @@ powershell -ExecutionPolicy Bypass -File .\build\build.ps1 -Channel Staging
 
 The installer lands in `artifacts\production\` or `artifacts\staging\`.
 
-- The version number comes from `<Version>` in `src\NetSpeedMeter\NetSpeedMeter.csproj`. Raise it before each release so the installer upgrades older copies.
+- The version number comes from `<Version>` in `src\NetPulse\NetPulse.csproj`. Raise it before each release so the installer upgrades older copies.
 - The app inside is self-contained. The PC you install it on does not need .NET.
 - Add `-SkipInstaller` to build only the exe.
 
 What the installer does:
 
-- Installs for your user only, so no administrator prompt. Location: `%LocalAppData%\Programs\NetSpeedMeter`.
+- Installs for your user only, so no administrator prompt. Location: `%LocalAppData%\Programs\NetPulse`.
 - Adds a Start menu shortcut, and a desktop shortcut if you tick it.
-- **"Start NetSpeedMeter when Windows starts"** is ticked by default.
+- **"Start NetPulse when Windows starts"** is ticked by default.
 - Closes a running copy before upgrading, then starts the new one at the end.
 - Uninstall (Settings → Apps) removes the app, its shortcuts and its startup entry. Your settings in `%AppData%` stay, in case you reinstall.
 
@@ -128,12 +140,12 @@ What the installer does:
 GitHub builds the installers for you (`.github/workflows/build.yml`):
 
 - **Every push to `staging`** builds a staging installer. Download it from the run's page under the **Actions** tab, in "Artifacts". It is kept for 14 days. Use it to test before releasing.
-- **A version tag on `production`** builds the production installer and publishes it on the Releases page (visible to repo members only).
+- **A version tag on `production`** builds the production installer and publishes it on the [Releases page](https://github.com/najrul04/Netpulse/releases).
 
 To release a new version:
 
 1. Merge the tested `staging` into `production`.
-2. On `production`, raise `<Version>` in `src\NetSpeedMeter\NetSpeedMeter.csproj` (for example to `1.0.1`), then commit.
+2. On `production`, raise `<Version>` in `src\NetPulse\NetPulse.csproj` (for example to `1.0.1`), then commit.
 3. Push the branch, then tag and push the tag. The tag must be `v` plus the exact version:
 
 ```
@@ -147,10 +159,10 @@ The build refuses a tag that is not on `production` or does not match the versio
 ## Publish a single exe without an installer
 
 ```
-dotnet publish src/NetSpeedMeter -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish
+dotnet publish src/NetPulse -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish
 ```
 
-This creates `publish/NetSpeedMeter.exe`, a single file of about 5 MB. It needs the .NET 10 Desktop Runtime on the PC that runs it.
+This creates `publish/NetPulse.exe`, a single file of about 5 MB. It needs the .NET 10 Desktop Runtime on the PC that runs it.
 
 ## Temperature requirements
 
@@ -158,7 +170,7 @@ Temperatures need two things: administrator rights, and a kernel driver called *
 
 - **Why:** CPU temperature sensors sit behind special processor registers. Normal programs are not allowed to read them. Only a kernel driver can, and Windows only lets an administrator use it.
 - **Which driver:** the hardware library this app uses (LibreHardwareMonitorLib 0.9.6) uses **PawnIO**. Older versions used a driver called WinRing0, which antivirus programs now flag. Version 0.9.6 has no WinRing0 code. It looks for PawnIO and checks whether PawnIO is installed.
-- **You install it yourself.** The library carries small PawnIO "modules" but not the driver itself. Get PawnIO from its official website (pawnio.eu) and install it. NetSpeedMeter never installs a driver for you.
+- **You install it yourself.** The library carries small PawnIO "modules" but not the driver itself. Get PawnIO from its official website (pawnio.eu) and install it. NetPulse never installs a driver for you.
 - **Without admin rights or the driver:** the app still runs normally. Every reading it can get is shown, and CPU temperature shows **n/a**. GPU temperature usually works without admin, because graphics drivers provide it directly.
 - **To get temperatures:** use "Restart as administrator" in the tray menu or in Settings. Windows will ask for permission once.
 
@@ -180,8 +192,8 @@ The installer turns this on by default. You can change it any time with "Start w
 
 ## Where files live
 
-- Settings: `%AppData%\NetSpeedMeter\settings.json`
-- Error log: `%AppData%\NetSpeedMeter\error.log` (kept under about 1 MB)
+- Settings: `%AppData%\NetPulse\settings.json`
+- Error log: `%AppData%\NetPulse\error.log` (kept under about 1 MB)
 
 If the settings file is broken or missing, the app starts with defaults and writes a fresh file.
 
@@ -198,3 +210,7 @@ If the settings file is broken or missing, the app starts with defaults and writ
 ## Privacy
 
 The app makes no network requests. No telemetry, no update checks. It only reads counters on your own PC.
+
+## Open source
+
+NetPulse is free and open source under the [MIT licence](LICENSE), made by [Mohona Labs](https://www.mohonalabs.com). You are welcome to read the code, check what it does on your PC, and [report a bug or suggest an idea](https://github.com/najrul04/Netpulse/issues). Pull requests are welcome too; for anything large, please open an issue first so we can talk it through.
